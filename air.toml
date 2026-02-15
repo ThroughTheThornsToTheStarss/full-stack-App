@@ -1,0 +1,10 @@
+root = "." # The root directory of the project.
+tmp_dir = "tmp" # The directory where temporary files will be stored during the
+
+[build]
+    bin = "main"
+    cmd = "go build -o {{.Output}} {{.Input}}"
+    exclude = ["tmp/*", "client/*"]
+    include = ["**/*.go"] 
+    ignore = ["tmp/*"]
+
