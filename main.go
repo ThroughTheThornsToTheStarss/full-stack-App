@@ -67,7 +67,8 @@ func main() {
 	if os.Getenv("ENV") == "production" {
 		app.Static("/", "./client/dist")
 	}
-	log.Fatal(app.Listen(":" + port))
+	log.Fatal(app.Listen("0.0.0.0:" + port))
+
 }
 
 func getTodos(c *fiber.Ctx) error {
