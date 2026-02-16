@@ -24,11 +24,14 @@ var collection *mongo.Collection
 
 func main() {
 	fmt.Println("hello world")
+	if os.Getenv("ENV") != "production" {
 
+	
 	err := godotenv.Load(".env")
 	if err != nil {
 		log.Fatal("Error loading .env file: ", err)
 	}
+}
 
 	MONGODB_URI := os.Getenv("MONGODB_URI")
 	clientOptioms := options.Client().ApplyURI(MONGODB_URI)
@@ -47,17 +50,23 @@ func main() {
 	collection = client.Database("golang_db").Collection("todos")
 
 	app := fiber.New()
-
-	app.Get("api/todos", getTodos)
-	app.Post("api/todos", createTodo)
-	app.Patch("api/todo/:id", updateTodo)
-	app.Delete("api/todo/:id", deleteTodo)
+	// app.Use(cors.New(cors.Config{
+	// 	AllowOrigins: "http://127.0.0.1:5173, http://localhost:5173",
+	// 	AllowHeaders: "Origin, Content-Type, Accept",
+	// }))
+	app.Get("/api/todos", getTodos)
+	app.Post("/api/todos", createTodo)
+	app.Patch("/api/todos/:id", updateTodo)
+	app.Delete("/api/todos/:id", deleteTodo)
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "5000"
 	}
 
+	if os.Getenv("ENV") == "production" {
+		app.Static("/", "./client/dist")
+	}
 	log.Fatal(app.Listen(":" + port))
 }
 
@@ -136,4 +145,4 @@ func deleteTodo(c *fiber.Ctx) error {
 		return err
 	}
 	return c.Status(200).JSON(fiber.Map{"succes": true})
-} 
+}
